@@ -2,40 +2,96 @@
 /* =========================================
    SERVICEGROW BUSINESS DASHBOARD
 ========================================= */
-
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "/api";
 
 // =========================================
 // AUTHENTICATION
 // =========================================
 
-const token =
-    localStorage.getItem("token") ||
-    sessionStorage.getItem("token");
-
-const storedUser =
-    localStorage.getItem("user") ||
-    sessionStorage.getItem("user");
-
 let currentUser = null;
 
-try {
-    currentUser = storedUser ? JSON.parse(storedUser) : null;
-} catch (error) {
-    console.error("Invalid user information:", error);
-}
+async function checkAuthentication() {
 
-if (!token || !currentUser) {
-    window.location.href = "login.html";
-}
+    try {
 
-if (currentUser && currentUser.role !== "business_owner") {
-    if (currentUser.role === "admin") {
-        window.location.href = "admin-dashboard.html";
-    } else {
-        window.location.href = "login.html";
+        const response = await fetch(
+            `${API_BASE_URL}/auth/me`,
+            {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Authentication failed.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !result.user) {
+            throw new Error("Invalid user session.");
+        }
+
+        currentUser = result.user;
+
+        if (currentUser.role === "admin") {
+
+            window.location.replace("/admin-dashboard.html");
+            return false;
+
+        }
+
+        if (currentUser.role !== "business") {
+
+            throw new Error("Access denied.");
+
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Authentication error:", error);
+
+        window.location.replace("/index.html#login");
+
+        return false;
+
     }
+
 }
+// =========================================
+// AUTHENTICATION
+// =========================================
+
+// const token =
+//     localStorage.getItem("token") ||
+//     sessionStorage.getItem("token");
+
+// const storedUser =
+//     localStorage.getItem("user") ||
+//     sessionStorage.getItem("user");
+
+// let currentUser = null;
+
+// try {
+//     currentUser = storedUser ? JSON.parse(storedUser) : null;
+// } catch (error) {
+//     console.error("Invalid user information:", error);
+// }
+
+// if (!token || !currentUser) {
+//     window.location.href = "login.html";
+// }
+
+// if (currentUser && currentUser.role !== "business_owner") {
+//     if (currentUser.role === "admin") {
+//         window.location.href = "admin-dashboard.html";
+//     } else {
+//         window.location.href = "login.html";
+//     }
+// }
 
 // =========================================
 // ELEMENTS
@@ -66,8 +122,16 @@ let followupData = {
 // PAGE INITIALIZATION
 // =========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
+    // Verify user authentication
+    const isAuthenticated = await checkAuthentication();
+
+    if (!isAuthenticated) {
+        return;
+    }
+
+    // Initialize dashboard
     setDashboardYear();
     loadUserProfile();
     initializeSidebar();
@@ -77,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeCharts();
     initializeButtons();
 
+    // Load business data
     loadDashboardData();
     loadCustomers();
     loadFollowups();
@@ -107,8 +172,8 @@ function loadUserProfile() {
 
     if (!currentUser) return;
 
-    const name =
-        currentUser.name || "Business Owner";
+  const name =
+    currentUser.full_name || "Business Owner";
 
     const email =
         currentUser.email || "";
@@ -147,7 +212,6 @@ function loadUserProfile() {
 // =========================================
 // API REQUEST HELPER
 // =========================================
-
 async function apiRequest(endpoint, options = {}) {
 
     const response = await fetch(
@@ -155,9 +219,10 @@ async function apiRequest(endpoint, options = {}) {
         {
             ...options,
 
+            credentials: "same-origin",
+
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
                 ...(options.headers || {})
             }
         }
@@ -166,25 +231,59 @@ async function apiRequest(endpoint, options = {}) {
     let data = {};
 
     try {
+
         data = await response.json();
+
     } catch (error) {
+
         data = {};
+
     }
 
     if (response.status === 401) {
-        logout();
-        throw new Error("Your session has expired. Please log in again.");
+
+        window.location.replace("/index.html#login");
+
+        throw new Error(
+            "Your session has expired. Please log in again."
+        );
+
     }
 
     if (!response.ok) {
+
         throw new Error(
             data.message || "Something went wrong."
         );
+
     }
 
     return data;
 
 }
+
+    // let data = {};
+
+    // try {
+    //     data = await response.json();
+    // } catch (error) {
+    //     data = {};
+    // }
+
+    // if (response.status === 401) {
+    //     logout();
+    //     throw new Error("Your session has expired. Please log in again.");
+    // }
+
+    // if (!response.ok) {
+    //     throw new Error(
+    //         data.message || "Something went wrong."
+    //     );
+    // }
+
+    // return data;
+
+// }
 
 // =========================================
 // SIDEBAR
@@ -928,15 +1027,47 @@ function initializeLogout() {
 
 }
 
-function logout() {
+async function logout() {
 
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    try {
 
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
+        const response = await fetch(
+            `${API_BASE_URL}/auth/logout`,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
 
-    window.location.href = "login.html";
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error("Logout failed.");
+
+        }
+
+        // Clear old authentication data
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+
+        currentUser = null;
+
+        // Redirect to homepage
+
+        window.location.replace("/index.html");
+
+    } catch (error) {
+
+        console.error("Logout error:", error);
+
+        alert("Unable to logout. Please try again.");
+
+    }
 
 }
 

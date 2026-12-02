@@ -11,8 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // CONFIGURATION
     // ======================================
 
-    const API_URL = "http://localhost:5000/api/auth";
-
+const API_URL = "/api/auth";
     const DEMO_FORM_URL =
         "https://formspree.io/f/mjywpepj";
 
@@ -1059,162 +1058,103 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // ======================================
-    // LOGIN FORM
-    // ======================================
+  
+// ======================================
+// LOGIN FORM
+// ======================================
 
-    if (loginForm) {
+if (loginForm) {
 
-        loginForm.addEventListener(
-            "submit",
-            async function (event) {
+    loginForm.addEventListener("submit", async function (event) {
 
-                event.preventDefault();
+        event.preventDefault();
 
-                if (!loginForm.reportValidity()) {
-                    return;
-                }
+        if (!loginForm.reportValidity()) {
+            return;
+        }
 
-                const email =
-                    document.getElementById(
-                        "loginEmail"
-                    ).value.trim();
+        const email =
+            document.getElementById("loginEmail").value.trim();
 
-                const password =
-                    document.getElementById(
-                        "loginPassword"
-                    ).value;
+        const password =
+            document.getElementById("loginPassword").value;
 
-                const rememberMe =
-                    document.getElementById(
-                        "rememberMe"
-                    ).checked;
+        setFormMessage(loginMessage, "");
 
-                setFormMessage(
-                    loginMessage,
-                    ""
-                );
+        if (loginButton) {
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+        }
 
-                if (loginButton) {
+        try {
 
-                    loginButton.disabled = true;
+            const result = await apiRequest("/login", {
+                email,
+                password
+            });
 
-                    loginButton.textContent =
-                        "Signing in...";
+            // Validate backend response
 
-                }
+            if (!result.success || !result.user) {
+                throw new Error("Invalid login response.");
+            }
 
-                try {
+            // Verify account role
 
-                    const result =
-                        await apiRequest(
-                            "/login",
-                            {
-                                email,
-                                password
-                            }
-                        );
+            const role = result.user.role;
 
-                    if (
-                        !result.token ||
-                        !result.user
-                    ) {
+            if (!["admin", "business"].includes(role)) {
+                throw new Error("Account role is not supported.");
+            }
 
-                        throw new Error(
-                            "Invalid login response."
-                        );
+            // Remove legacy authentication data
 
-                    }
+            ["token", "user"].forEach(function (key) {
+                localStorage.removeItem(key);
+                sessionStorage.removeItem(key);
+            });
 
-                    const role =
-                        result.user.role;
+            // HTTP-only cookie authentication
 
-                    if (
-                        ![
-                            "admin",
-                            "business_owner"
-                        ].includes(role)
-                    ) {
+            setFormMessage(
+                loginMessage,
+                "Login successful! Redirecting...",
+                true
+            );
 
-                        throw new Error(
-                            "Account role is not supported."
-                        );
+            // Redirect according to account role
 
-                    }
+            window.location.replace(
+                role === "admin"
+                    ? "/admin-dashboard.html"
+                    : "/business-dashboard.html"
+            );
 
-                    // Remove previous login data
+        } catch (error) {
 
-                    ["token", "user"].forEach(
-                        function (key) {
+            console.error("Login error:", error);
 
-                            localStorage.removeItem(
-                                key
-                            );
+            setFormMessage(
+                loginMessage,
+                error.message || "Unable to sign in."
+            );
 
-                            sessionStorage.removeItem(
-                                key
-                            );
+        } finally {
 
-                        }
-                    );
+            if (loginButton) {
 
-                    // Remember Me storage
+                loginButton.disabled = false;
 
-                    const storage = rememberMe
-                        ? localStorage
-                        : sessionStorage;
-
-                    storage.setItem(
-                        "token",
-                        result.token
-                    );
-
-                    storage.setItem(
-                        "user",
-                        JSON.stringify(
-                            result.user
-                        )
-                    );
-
-                    setFormMessage(
-                        loginMessage,
-                        "Login successful! Redirecting...",
-                        true
-                    );
-
-                    // Dashboard redirect
-
-                    window.location.href =
-                        role === "admin"
-                            ? "admin-dashboard.html"
-                            : "business-dashboard.html";
-
-                } catch (error) {
-
-                    setFormMessage(
-                        loginMessage,
-                        error.message ||
-                        "Unable to sign in."
-                    );
-
-                } finally {
-
-                    if (loginButton) {
-
-                        loginButton.disabled = false;
-
-                        loginButton.innerHTML =
-                            "Sign In <span>→</span>";
-
-                    }
-
-                }
+                loginButton.innerHTML =
+                    "Sign In <span>→</span>";
 
             }
-        );
 
-    }
+        }
 
+    });
+
+}
 
     // ======================================
     // BUSINESS REGISTRATION FORM
@@ -1331,21 +1271,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 // PASSWORD VALIDATION
                 // ==================================
 
-                const passwordPattern =
-                    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+               const passwordPattern =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
-                if (
-                    !passwordPattern.test(password)
-                ) {
+const passwordBytes =
+    new TextEncoder().encode(password).length;
 
-                    setFormMessage(
-                        registerMessage,
-                        "Password needs 8 characters, uppercase, lowercase and a number."
-                    );
+if (
+    !passwordPattern.test(password) ||
+    passwordBytes > 72
+) {
+    setFormMessage(
+        registerMessage,
+        "Password must contain at least 8 characters, uppercase, lowercase and a number, with a maximum of 72 bytes."
+    );
 
-                    return;
-
-                }
+    return;
+}
+             
 
 
                 // ==================================
@@ -1388,17 +1331,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 // Only business owners register publicly.
                 // Backend must enforce role permissions.
-
-                const registrationData = {
-                    name,
-                    businessName,
-                    industry,
-                    email,
-                    phone,
-                    country,
-                    password
-                };
-
+const registrationData = {
+    full_name: name,
+    business_name: businessName,
+    industry,
+    email,
+    phone,
+    country,
+    password
+};
 
                 // ==================================
                 // SUBMIT REGISTRATION
