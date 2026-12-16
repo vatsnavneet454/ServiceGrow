@@ -1,21 +1,22 @@
 {
   "name": "servicegrow",
   "version": "1.0.0",
-  "description": "��#\u0000 \u0000S\u0000e\u0000r\u0000v\u0000i\u0000c\u0000e\u0000G\u0000r\u0000o\u0000w\u0000\r\u0000 \u0000",
-  "main": "admin-dashboard.js",
+  "description": "ServiceGrow Customer Retention and Reputation Management Platform",
+  "private": true,
+  "main": "backend/server.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "npm --prefix backend ci --omit=dev",
+    "start": "node backend/server.js"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vatsnavneet454/ServiceGrow.git"
+    "url": "https://github.com/vatsnavneet454/ServiceGrow.git"
   },
-  "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/vatsnavneet454/ServiceGrow/issues"
-  },
-  "homepage": "https://github.com/vatsnavneet454/ServiceGrow#readme"
+  "homepage": "https://tryservicegrow.com"
 }
