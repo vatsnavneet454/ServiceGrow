@@ -1238,3 +1238,89 @@ tbody tr:hover {
         font-size: 12px;
     }
 }
+/* =========================================
+   TOPBAR LOGOUT BUTTON
+========================================= */
+
+.topbar-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    background: rgba(255, 85, 85, 0.08);
+    border: 1px solid rgba(255, 85, 85, 0.25);
+    border-radius: 9px;
+
+    color: #ff8585;
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.topbar-logout-btn span {
+    font-size: 18px;
+}
+
+.topbar-logout-btn:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(239, 68, 68, 0.25);
+}
+
+.topbar-logout-btn:active {
+    transform: scale(0.96);
+}
+
+.topbar-logout-btn:focus-visible {
+    outline: 2px solid #ff8585;
+    outline-offset: 3px;
+}
+
+/* Sidebar scrolling fix */
+
+.sidebar {
+    overflow-y: auto;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+
+    .topbar-logout-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .topbar-actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .profile-area > div:last-child {
+        display: none;
+    }
+
+    .topbar-logout-btn {
+        padding: 8px;
+    }
+
+}

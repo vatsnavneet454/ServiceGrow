@@ -1997,17 +1997,36 @@ body.sg-modal-open {
 }
 
 /* CLOSE BUTTON */
-
 .sg-auth-close {
     position: absolute;
     top: 15px;
     right: 20px;
-    background: transparent;
+    z-index: 100;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.05);
     border: none;
+    border-radius: 8px;
+
     color: #9ca8ba;
     font-size: 30px;
+    line-height: 1;
+
     cursor: pointer;
+    pointer-events: auto;
     transition: 0.25s ease;
+}
+
+.sg-auth-close:hover {
+    color: #ff9d19;
+    background: rgba(255, 157, 25, 0.1);
+    transform: rotate(90deg);
 }
 
 .sg-auth-close:hover {

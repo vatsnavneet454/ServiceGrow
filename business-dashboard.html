@@ -81,9 +81,8 @@
                 <a href="index.html#contact">Contact Support →</a>
             </div>
 
-            <button class="logout-btn" id="logoutButton">
-                <span>↪</span> Logout
-            </button>
+        
+            
 
         </div>
 
@@ -102,24 +101,29 @@
                 <h2>Business Dashboard</h2>
                 <p>Manage your customer relationships.</p>
             </div>
+<div class="topbar-actions">
 
-            <div class="topbar-actions">
+    <button class="notification-btn" id="notificationButton">
+        ♧
+        <span class="notification-dot"></span>
+    </button>
 
-                <button class="notification-btn" id="notificationButton">
-                    ♧
-                    <span class="notification-dot"></span>
-                </button>
+    <div class="profile-area">
 
-                <div class="profile-area">
-                    <div class="profile-avatar" id="profileAvatar">B</div>
-                    <div>
-                        <strong id="businessOwnerName">Business Owner</strong>
-                        <small id="businessOwnerEmail">owner@example.com</small>
-                    </div>
-                </div>
+        <div class="profile-avatar" id="profileAvatar">B</div>
 
-            </div>
+        <div>
+            <strong id="businessOwnerName">Business Owner</strong>
+            <small id="businessOwnerEmail">owner@example.com</small>
+        </div>
 
+    </div>
+
+    <button type="button" class="topbar-logout-btn" id="logoutButton">
+        <span>↪</span> Logout
+    </button>
+
+</div>
         </header>
 
 
@@ -247,14 +251,15 @@
 
                     <table>
                         <thead>
-                            <tr>
-                                <th>Customer</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Last Activity</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
+    <tr>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Last Activity</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+</thead>
 
                         <tbody id="customerTableBody">
                             <tr>
@@ -295,14 +300,12 @@
 
                 <div class="table-wrapper">
                     <table>
-                      <thead>
+   <thead>
     <tr>
         <th>Customer</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Last Updated</th>
+        <th>Follow-up Date</th>
+        <th>Purpose</th>
         <th>Status</th>
-        <th>Actions</th>
     </tr>
 </thead>
 

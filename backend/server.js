@@ -12,7 +12,19 @@ const authMiddleware = require("./middleware/authMiddleware");
 
 const app = express();
 
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                scriptSrc: [
+                    "'self'",
+                    "https://cdn.jsdelivr.net"
+                ],
+                scriptSrcAttr: ["'none'"]
+            }
+        }
+    })
+);
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -205,8 +217,7 @@ const dashboardAssets = [
     "business-dashboard.js",
     "admin-dashboard.css",
     "admin-dashboard.js"
-];app.listen
-
+];
 
 dashboardAssets.forEach((file) => {
 

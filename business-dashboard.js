@@ -356,25 +356,18 @@ function initializeCustomerModal() {
     }
 
     if (customerModal) {
-
         customerModal.addEventListener("click", (event) => {
-
             if (event.target === customerModal) {
                 closeModal();
             }
-
         });
-
     }
 
     document.addEventListener("keydown", (event) => {
-
         if (event.key === "Escape") {
             closeModal();
         }
-
     });
-
 }
 
 function openCustomerModal() {
@@ -392,7 +385,6 @@ function openCustomerModal() {
         .textContent = "Enter the customer's details below.";
 
     if (customerForm) {
-
         customerForm.reset();
 
         customerForm.querySelector('button[type="submit"]')
@@ -402,7 +394,25 @@ function openCustomerModal() {
     if (customerFormMessage) {
         customerFormMessage.textContent = "";
     }
-}// =========================================
+}
+
+function closeModal() {
+
+    if (!customerModal) return;
+
+    customerModal.classList.remove("show");
+
+    editingCustomerId = null;
+
+    if (customerForm) {
+        customerForm.reset();
+    }
+
+    if (customerFormMessage) {
+        customerFormMessage.textContent = "";
+    }
+}
+// =========================================
 // EDIT CUSTOMER
 // =========================================
 
@@ -446,6 +456,47 @@ async function editCustomer(customerId) {
             .textContent = "Update Customer";
 
     } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+// =========================================
+// DELETE CUSTOMER
+// =========================================
+
+async function deleteCustomer(customerId) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this customer? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const result = await apiRequest(
+            `/customers/${customerId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!result.success) {
+            throw new Error(
+                result.message || "Unable to delete customer."
+            );
+        }
+
+        await loadCustomers();
+
+        alert(
+            result.message || "Customer deleted successfully."
+        );
+
+    } catch (error) {
+
+        console.error("Delete customer error:", error);
 
         alert(error.message);
 
@@ -557,7 +608,6 @@ async function loadDashboardData() {
 
         const stats = data.stats || data;
 
-        setText("totalCustomers", stats.totalCustomers ?? 0);
         setText("reviewInvitations", stats.reviewInvitations ?? 0);
         setText("customerFeedback", stats.customerFeedback ?? 0);
         setText("pendingFollowups", stats.pendingFollowups ?? 0);
@@ -613,7 +663,6 @@ async function loadCustomers() {
 }// =========================================
 // RENDER CUSTOMER TABLE
 // =========================================
-
 function renderCustomers(customers) {
 
     const tableBody =
@@ -625,44 +674,83 @@ function renderCustomers(customers) {
 
     if (!customers.length) {
 
-       showEmptyRow(
-    tableBody,
-    6,
-    "No customers found. Add your first customer."
-);
-        return;
+        showEmptyRow(
+            tableBody,
+            6,
+            "No customers found. Add your first customer."
+        );
 
+        return;
     }
 
     customers.forEach(customer => {
 
         const row = document.createElement("tr");
 
-       appendCell(row, customer.customer_name || "—");
+        appendCell(row, customer.customer_name || "—");
         appendCell(row, customer.email || "—");
         appendCell(row, customer.phone || "—");
+
         appendCell(
-    row,
-    customer.updated_at
-        ? formatDate(customer.updated_at)
-        : "—"
-);
+            row,
+            customer.updated_at
+                ? formatDate(customer.updated_at)
+                : "—"
+        );
 
-const statusCell = document.createElement("td");
+        // Customer status
 
-const status = document.createElement("span");
-status.textContent = "Registered";
+        const statusCell = document.createElement("td");
+
+        const status = document.createElement("span");
+        status.textContent = "Registered";
 
         statusCell.appendChild(status);
         row.appendChild(statusCell);
 
+        // Customer action buttons
+
+        const actionCell = document.createElement("td");
+
+        const actionWrapper = document.createElement("div");
+        actionWrapper.className = "customer-actions";
+
+        // Edit button
+
+        const editButton = document.createElement("button");
+
+        editButton.type = "button";
+        editButton.className = "edit-customer-btn";
+        editButton.textContent = "Edit";
+        editButton.title = "Edit customer";
+
+        editButton.addEventListener("click", () => {
+            editCustomer(customer.id);
+        });
+
+        // Delete button
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.className = "delete-customer-btn";
+        deleteButton.textContent = "Delete";
+        deleteButton.title = "Delete customer";
+
+        deleteButton.addEventListener("click", () => {
+            deleteCustomer(customer.id);
+        });
+
+        actionWrapper.appendChild(editButton);
+        actionWrapper.appendChild(deleteButton);
+
+        actionCell.appendChild(actionWrapper);
+        row.appendChild(actionCell);
+
         tableBody.appendChild(row);
 
     });
-
-}
-
-// =========================================
+}// =========================================
 // LOAD FOLLOWUPS
 // =========================================
 
@@ -708,7 +796,6 @@ function renderFollowups(followups) {
         );
 
         return;
-
     }
 
     followups.forEach(item => {
@@ -727,51 +814,12 @@ function renderFollowups(followups) {
         appendCell(row, item.purpose || "General follow-up");
         appendCell(row, item.status || "Pending");
 
-        // tableBody.appendChild(row);
-// Customer action buttons
+        tableBody.appendChild(row);
 
-const actionCell = document.createElement("td");
-
-const actionWrapper = document.createElement("div");
-actionWrapper.className = "customer-actions";
-
-// Edit button
-
-const editButton = document.createElement("button");
-
-editButton.type = "button";
-editButton.className = "edit-customer-btn";
-editButton.textContent = "Edit";
-editButton.title = "Edit customer";
-
-editButton.addEventListener("click", () => {
-    editCustomer(customer.id);
-});
-
+    });
+}
 // Delete button
 
-const deleteButton = document.createElement("button");
-
-deleteButton.type = "button";
-deleteButton.className = "delete-customer-btn";
-deleteButton.textContent = "Delete";
-deleteButton.title = "Delete customer";
-
-deleteButton.addEventListener("click", () => {
-    deleteCustomer(customer.id);
-});
-
-actionWrapper.appendChild(editButton);
-actionWrapper.appendChild(deleteButton);
-
-actionCell.appendChild(actionWrapper);
-
-row.appendChild(actionCell);
-
-tableBody.appendChild(row);
-    });
-
-}
 
 // =========================================
 // LOAD REVIEWS
