@@ -1156,3 +1156,85 @@ tbody tr:hover {
     }
 
 }
+/* =========================================
+   CUSTOMER ACTION BUTTONS
+========================================= */
+
+.customer-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Common button styling */
+
+.edit-customer-btn,
+.delete-customer-btn {
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+}
+
+/* Edit button */
+
+.edit-customer-btn {
+    color: #ff9f43;
+    background: rgba(255, 159, 67, 0.10);
+    border: 1px solid rgba(255, 159, 67, 0.25);
+}
+
+.edit-customer-btn:hover {
+    background: #ff9f43;
+    color: #101827;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 159, 67, 0.20);
+}
+
+/* Delete button */
+
+.delete-customer-btn {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.10);
+    border: 1px solid rgba(255, 107, 107, 0.25);
+}
+
+.delete-customer-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.20);
+}
+
+/* Click animation */
+
+.edit-customer-btn:active,
+.delete-customer-btn:active {
+    transform: scale(0.95);
+}
+
+/* Keyboard focus */
+
+.edit-customer-btn:focus-visible,
+.delete-customer-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+    .customer-actions {
+        gap: 6px;
+    }
+
+    .edit-customer-btn,
+    .delete-customer-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+}

@@ -9,7 +9,7 @@ const API_BASE_URL = "/api";
 // =========================================
 
 let currentUser = null;
-
+let editingCustomerId = null;
 async function checkAuthentication() {
 
     try {
@@ -283,7 +283,7 @@ async function apiRequest(endpoint, options = {}) {
 
     // return data;
 
-// }
+// }    
 
 // =========================================
 // SIDEBAR
@@ -381,24 +381,75 @@ function openCustomerModal() {
 
     if (!customerModal) return;
 
+    editingCustomerId = null;
+
     customerModal.classList.add("show");
 
+    customerModal.querySelector(".modal-heading h2")
+        .textContent = "Add New Customer";
+
+    customerModal.querySelector(".modal-heading p")
+        .textContent = "Enter the customer's details below.";
+
     if (customerForm) {
+
         customerForm.reset();
+
+        customerForm.querySelector('button[type="submit"]')
+            .textContent = "Save Customer";
     }
 
     if (customerFormMessage) {
         customerFormMessage.textContent = "";
     }
+}// =========================================
+// EDIT CUSTOMER
+// =========================================
 
-}
+async function editCustomer(customerId) {
 
-function closeModal() {
+    try {
 
-    if (!customerModal) return;
+        const result = await apiRequest(
+            `/customers/${customerId}`
+        );
 
-    customerModal.classList.remove("show");
+        const customer = result.customer;
 
+        if (!customer) {
+            throw new Error("Customer not found.");
+        }
+
+        openCustomerModal();
+
+        editingCustomerId = customer.id;
+
+        customerModal.querySelector(".modal-heading h2")
+            .textContent = "Edit Customer";
+
+        customerModal.querySelector(".modal-heading p")
+            .textContent = "Update the customer's details below.";
+
+        document.getElementById("customerName").value =
+            customer.customer_name || "";
+
+        document.getElementById("customerEmail").value =
+            customer.email || "";
+
+        document.getElementById("customerPhone").value =
+            customer.phone || "";
+
+        document.getElementById("customerNotes").value =
+            customer.notes || "";
+
+        customerForm.querySelector('button[type="submit"]')
+            .textContent = "Update Customer";
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
 }
 
 // =========================================
@@ -432,22 +483,31 @@ if (customerForm) {
             customerForm.querySelector('button[type="submit"]');
 
         submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
+        submitButton.textContent = editingCustomerId !== null
+    ? "Updating..."
+    : "Saving...";
 
         try {
+const isEditing = editingCustomerId !== null;
 
-            const result = await apiRequest(
-                "/business/customers",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        name,
-                        email,
-                        phone,
-                        notes
-                    })
-                }
-            );
+const endpoint = isEditing
+    ? `/customers/${editingCustomerId}`
+    : "/customers";
+
+const method = isEditing ? "PUT" : "POST";
+
+const result = await apiRequest(
+    endpoint,
+    {
+        method: method,
+        body: JSON.stringify({
+            customer_name: name,
+            email,
+            phone,
+            notes
+        })
+    }
+);
 
             showCustomerMessage(
                 result.message || "Customer added successfully."
@@ -455,8 +515,7 @@ if (customerForm) {
 
             customerForm.reset();
 
-            await loadCustomers();
-            await loadDashboardData();
+          await loadCustomers();
 
             setTimeout(() => {
                 closeModal();
@@ -468,8 +527,9 @@ if (customerForm) {
 
         } finally {
 
-            submitButton.disabled = false;
-            submitButton.textContent = "Save Customer";
+            submitButton.disabled = false;submitButton.textContent = editingCustomerId !== null
+    ? "Update Customer"
+    : "Save Customer";
 
         }
 
@@ -520,28 +580,37 @@ async function loadDashboardData() {
 // =========================================
 // LOAD CUSTOMERS
 // =========================================
-
 async function loadCustomers() {
 
     try {
 
-        const result =
-            await apiRequest("/business/customers");
+        const result = await apiRequest("/customers");
 
-        const customers =
-            Array.isArray(result) ? result : result.customers || [];
+        const customers = result.customers || [];
 
         renderCustomers(customers);
+
+        setText("totalCustomers", result.total ?? customers.length);
 
     } catch (error) {
 
         console.error("Customer loading error:", error.message);
 
+        const tableBody = document.getElementById("customerTableBody");
+
+        if (tableBody) {
+            tableBody.replaceChildren();
+
+            showEmptyRow(
+                tableBody,
+                5,
+                "Unable to load customers. Please try again."
+            );
+        }
+
+        setText("totalCustomers", "—");
     }
-
-}
-
-// =========================================
+}// =========================================
 // RENDER CUSTOMER TABLE
 // =========================================
 
@@ -556,12 +625,11 @@ function renderCustomers(customers) {
 
     if (!customers.length) {
 
-        showEmptyRow(
-            tableBody,
-            5,
-            "No customers found. Add your first customer."
-        );
-
+       showEmptyRow(
+    tableBody,
+    6,
+    "No customers found. Add your first customer."
+);
         return;
 
     }
@@ -570,20 +638,20 @@ function renderCustomers(customers) {
 
         const row = document.createElement("tr");
 
-        appendCell(row, customer.name || "—");
+       appendCell(row, customer.customer_name || "—");
         appendCell(row, customer.email || "—");
         appendCell(row, customer.phone || "—");
         appendCell(
-            row,
-            customer.last_activity
-                ? formatDate(customer.last_activity)
-                : "—"
-        );
+    row,
+    customer.updated_at
+        ? formatDate(customer.updated_at)
+        : "—"
+);
 
-        const statusCell = document.createElement("td");
+const statusCell = document.createElement("td");
 
-        const status = document.createElement("span");
-        status.textContent = customer.status || "Active";
+const status = document.createElement("span");
+status.textContent = "Registered";
 
         statusCell.appendChild(status);
         row.appendChild(statusCell);
@@ -659,8 +727,48 @@ function renderFollowups(followups) {
         appendCell(row, item.purpose || "General follow-up");
         appendCell(row, item.status || "Pending");
 
-        tableBody.appendChild(row);
+        // tableBody.appendChild(row);
+// Customer action buttons
 
+const actionCell = document.createElement("td");
+
+const actionWrapper = document.createElement("div");
+actionWrapper.className = "customer-actions";
+
+// Edit button
+
+const editButton = document.createElement("button");
+
+editButton.type = "button";
+editButton.className = "edit-customer-btn";
+editButton.textContent = "Edit";
+editButton.title = "Edit customer";
+
+editButton.addEventListener("click", () => {
+    editCustomer(customer.id);
+});
+
+// Delete button
+
+const deleteButton = document.createElement("button");
+
+deleteButton.type = "button";
+deleteButton.className = "delete-customer-btn";
+deleteButton.textContent = "Delete";
+deleteButton.title = "Delete customer";
+
+deleteButton.addEventListener("click", () => {
+    deleteCustomer(customer.id);
+});
+
+actionWrapper.appendChild(editButton);
+actionWrapper.appendChild(deleteButton);
+
+actionCell.appendChild(actionWrapper);
+
+row.appendChild(actionCell);
+
+tableBody.appendChild(row);
     });
 
 }

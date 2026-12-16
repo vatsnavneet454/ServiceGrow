@@ -4,8 +4,9 @@ const path = require("path");
 const express = require("express");
 const helmet = require("helmet");
 const db = require("./db");
-const authRoutes = require("./routes/auth");
 
+const authRoutes = require("./routes/auth");
+const customerRoutes = require("./routes/customers");
 const cookieParser = require("cookie-parser");
 const authMiddleware = require("./middleware/authMiddleware");
 
@@ -16,7 +17,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
-
+app.use("/api/customers", customerRoutes);
 // Home API
 app.get("/", (req, res) => {
     res.sendFile(
